@@ -1,0 +1,58 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isFamilyMember() {
+      return isSignedIn() &&
+        exists(/databases/$(database)/documents/users/$(request.auth.uid)) &&
+        get(/databases/$(database)/documents/users/$(request.auth.uid)).data.active == true;
+    }
+
+    function isAdmin() {
+      return isFamilyMember() &&
+        get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin';
+    }
+
+    match /config/app {
+      allow read: if true;
+      allow create: if isSignedIn() && !exists(/databases/$(database)/documents/config/app);
+      allow update: if isAdmin();
+    }
+
+    match /users/{userId} {
+      allow read: if true;
+      allow create: if isAdmin() || (isSignedIn() && !exists(/databases/$(database)/documents/config/app));
+      allow update: if isAdmin() || (isSignedIn() && request.auth.uid == userId);
+      allow delete: if isAdmin();
+    }
+
+    match /events/{eventId} {
+      allow read: if isFamilyMember();
+      allow create, update, delete: if isAdmin();
+    }
+
+    match /contacts/{contactId} {
+      allow read, create, update: if isFamilyMember();
+      allow delete: if isAdmin();
+    }
+
+    match /invitations/{invitationId} {
+      allow read, create, update: if isFamilyMember();
+      allow delete: if isAdmin();
+    }
+
+    match /distributionLogs/{logId} {
+      allow read, create: if isFamilyMember();
+      allow update, delete: if false;
+    }
+
+    match /importBatches/{batchId} {
+      allow read, create: if isFamilyMember();
+      allow update, delete: if isAdmin();
+    }
+  }
+}
