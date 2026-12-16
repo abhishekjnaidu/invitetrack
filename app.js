@@ -927,7 +927,7 @@ function renderExcelPreview(invalidRows) {
   `).join("");
 }
 
-document.getElementById("confirmExcelImportBtn").addEventListener("click", async () => {
+document.getElementById("confirmExcelImportBtn")?.addEventListener("click", async () => {
   if (!state.activeEventId) return showToast("Select an active event first.", "error");
   if (state.parsedExcelRows.length === 0) return showToast("No valid rows to import.", "warning");
 
