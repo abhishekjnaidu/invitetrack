@@ -809,7 +809,29 @@ document.getElementById("inviteeForm").addEventListener("submit", async (e) => {
 // 5. EXCEL UPLOAD (SHEETJS - 5 POSITIONAL COLUMNS)
 // ============================================================================
 
-document.getElementById("excelFileInput").addEventListener("change", handleExcelSelect);
+document.getElementById("downloadSampleExcelBtn")?.addEventListener("click", () => {
+  const sampleRows = [
+    {
+      Name: "Ramesh Kumar & Family",
+      Area: "Indiranagar",
+      District: "Bengaluru",
+      HeadCount: 4,
+      PhoneNumber: "9876543210"
+    },
+    {
+      Name: "Suresh Sharma",
+      Area: "Jayanagar",
+      District: "Bengaluru",
+      HeadCount: 2,
+      PhoneNumber: "9123456780"
+    }
+  ];
+  const ws = XLSX.utils.json_to_sheet(sampleRows);
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, "Invitees");
+  XLSX.writeFile(wb, "InviteTrack_Sample_Template.xlsx");
+  showToast("Sample template downloaded!");
+});
 document.getElementById("excelSkipHeader").addEventListener("change", () => {
   const input = document.getElementById("excelFileInput");
   if (input.files.length) handleExcelSelect({ target: input });
