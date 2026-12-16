@@ -1,693 +1,686 @@
-{\rtf1\ansi\ansicpg1252\cocoartf2870
-\cocoatextscaling0\cocoaplatform0{\fonttbl\f0\fswiss\fcharset0 Helvetica;}
-{\colortbl;\red255\green255\blue255;}
-{\*\expandedcolortbl;;}
-\paperw11900\paperh16840\margl1440\margr1440\vieww34360\viewh20960\viewkind0
-\pard\tx720\tx1440\tx2160\tx2880\tx3600\tx4320\tx5040\tx5760\tx6480\tx7200\tx7920\tx8640\pardirnatural\partightenfactor0
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>InviteTrack – Family Invitation Manager</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
+  <link href="./style.css" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+</head>
+<body>
 
-\f0\fs24 \cf0 <!DOCTYPE html>\
-<html lang="en">\
-<head>\
-  <meta charset="UTF-8" />\
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />\
-  <title>InviteTrack \'96 Family Invitation Manager</title>\
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />\
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />\
-  <link href="./style.css" rel="stylesheet" />\
-  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>\
-</head>\
-<body>\
-\
-  <div id="loadingOverlay">\
-    <div class="spinner-border text-primary mb-2" role="status"></div>\
-    <div id="loadingText" class="fw-semibold text-secondary">Connecting to InviteTrack...</div>\
-  </div>\
-\
-  <div class="toast-container position-fixed top-0 end-0 p-3" style="z-index: 1080;">\
-    <div id="appToast" class="toast align-items-center border-0" role="alert">\
-      <div class="d-flex">\
-        <div id="appToastBody" class="toast-body fw-semibold"></div>\
-        <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>\
-      </div>\
-    </div>\
-  </div>\
-\
-  <!-- VIEW 1: FIRST-TIME ADMIN SETUP -->\
-  <div id="setupScreen" class="container py-5 d-none">\
-    <div class="row justify-content-center">\
-      <div class="col-md-6 col-lg-5">\
-        <div class="card shadow-sm border-0 rounded-4 p-4">\
-          <div class="text-center mb-3">\
-            <span class="badge bg-primary-subtle text-primary px-3 py-2 rounded-pill mb-2">Initial Setup</span>\
-            <h3 class="fw-bold">Welcome to InviteTrack</h3>\
-            <p class="text-muted small">Set up your family workspace and administrator account to begin.</p>\
-          </div>\
-          <form id="setupForm">\
-            <div class="mb-3">\
-              <label class="form-label fw-semibold">Family / Group Name *</label>\
-              <input type="text" id="setupFamilyName" class="form-control form-control-lg" placeholder="e.g., Sharma Family" required />\
-            </div>\
-            <div class="mb-3">\
-              <label class="form-label fw-semibold">Admin Display Name *</label>\
-              <input type="text" id="setupAdminName" class="form-control form-control-lg" placeholder="e.g., Rajesh (Dad)" required />\
-            </div>\
-            <div class="row g-2 mb-3">\
-              <div class="col-6">\
-                <label class="form-label fw-semibold">Phone (Optional)</label>\
-                <input type="tel" id="setupAdminPhone" class="form-control" placeholder="9876543210" />\
-              </div>\
-              <div class="col-6">\
-                <label class="form-label fw-semibold">Relationship</label>\
-                <input type="text" id="setupAdminRel" class="form-control" placeholder="e.g., Father" />\
-              </div>\
-            </div>\
-            <div class="mb-3">\
-              <label class="form-label fw-semibold">Optional 4-Digit Admin PIN</label>\
-              <input type="password" inputmode="numeric" maxlength="4" pattern="\\d\{4\}" id="setupAdminPin" class="form-control" placeholder="Leave blank for no PIN" />\
-              <div class="form-text">You can enable, disable, or change PINs anytime in Settings.</div>\
-            </div>\
-            <div class="mb-4">\
-              <label class="form-label fw-semibold">First Event Name *</label>\
-              <input type="text" id="setupFirstEvent" class="form-control" placeholder="e.g., Ananya's Wedding" required />\
-            </div>\
-            <button type="submit" class="btn btn-primary btn-lg w-100 fw-semibold">Create Family Workspace</button>\
-          </form>\
-        </div>\
-      </div>\
-    </div>\
-  </div>\
-\
-  <!-- VIEW 2: FAMILY MEMBER SELECTION & PIN LOGIN SCREEN -->\
-  <div id="loginScreen" class="container py-5 d-none">\
-    <div class="row justify-content-center">\
-      <div class="col-lg-8 text-center mb-4">\
-        <div class="d-inline-flex align-items-center gap-2 bg-white px-3 py-1 rounded-pill border mb-2">\
-          <i class="bi bi-envelope-paper-heart-fill text-primary"></i>\
-          <span class="fw-bold text-primary">InviteTrack</span>\
-        </div>\
-        <h2 id="loginFamilyTitle" class="fw-bold mb-1">Family Invitation Tracker</h2>\
-        <p class="text-muted">Tap your name to continue</p>\
-      </div>\
-    </div>\
-\
-    <div id="userCardsGrid" class="row g-3 justify-content-center" style="max-width: 780px; margin: 0 auto;"></div>\
-\
-    <div id="pinPromptBox" class="row justify-content-center mt-4 d-none">\
-      <div class="col-sm-8 col-md-5">\
-        <div class="card border-0 shadow-sm rounded-4 p-4 text-center">\
-          <h5 class="fw-bold mb-1" id="pinPromptUserName">Enter 4-Digit PIN</h5>\
-          <p class="text-muted small mb-3">Security PIN is enabled for this profile</p>\
-          <form id="pinLoginForm">\
-            <input type="password" inputmode="numeric" maxlength="4" pattern="\\d\{4\}" id="pinLoginInput" class="form-control pin-input mb-3" placeholder="\'95\'95\'95\'95" required autocomplete="off" />\
-            <div id="pinLoginError" class="text-danger small fw-semibold mb-2 d-none">Incorrect PIN. Please try again.</div>\
-            <div class="d-flex gap-2">\
-              <button type="button" id="cancelPinBtn" class="btn btn-outline-secondary w-50">Back</button>\
-              <button type="submit" class="btn btn-primary w-50 fw-semibold">Unlock</button>\
-            </div>\
-          </form>\
-        </div>\
-      </div>\
-    </div>\
-  </div>\
-\
-  <!-- VIEW 3: MAIN SINGLE PAGE APPLICATION SHELL -->\
-  <div id="mainApp" class="d-none">\
-    <nav class="navbar navbar-expand-lg bg-white border-bottom sticky-top">\
-      <div class="container-fluid px-3">\
-        <a class="navbar-brand fw-bold text-primary d-flex align-items-center gap-2" href="#" data-nav="dashboard">\
-          <i class="bi bi-envelope-paper-heart-fill"></i>\
-          <span>InviteTrack</span>\
-          <span id="connDot" class="conn-dot conn-online" title="Connected to Cloud"></span>\
-        </a>\
-\
-        <div class="d-flex align-items-center gap-2 ms-auto me-lg-3">\
-          <select id="activeEventSelector" class="form-select form-select-sm fw-semibold border-primary-subtle bg-light" style="max-width: 210px;" aria-label="Select Active Event"></select>\
-        </div>\
-\
-        <div class="collapse navbar-collapse" id="desktopNavbar">\
-          <ul class="navbar-nav ms-auto align-items-lg-center gap-1">\
-            <li class="nav-item"><a class="nav-link fw-semibold active" href="#" data-nav="dashboard"><i class="bi bi-speedometer2 me-1"></i>Dashboard</a></li>\
-            <li class="nav-item"><a class="nav-link fw-semibold" href="#" data-nav="invitations"><i class="bi bi-card-checklist me-1"></i>Invitations</a></li>\
-            <li class="nav-item"><a class="nav-link fw-semibold" href="#" data-nav="add"><i class="bi bi-person-plus me-1"></i>Add Invitee</a></li>\
-            <li class="nav-item"><a class="nav-link fw-semibold" href="#" data-nav="upload"><i class="bi bi-file-earmark-spreadsheet me-1"></i>Excel Upload</a></li>\
-            <li class="nav-item"><a class="nav-link fw-semibold" href="#" data-nav="reports"><i class="bi bi-bar-chart-line me-1"></i>Reports</a></li>\
-            <li class="nav-item"><a class="nav-link fw-semibold" href="#" data-nav="events"><i class="bi bi-calendar-event me-1"></i>Events</a></li>\
-            <li class="nav-item"><a class="nav-link fw-semibold" href="#" data-nav="settings"><i class="bi bi-gear me-1"></i>Settings</a></li>\
-          </ul>\
-        </div>\
-\
-        <div class="dropdown ms-2">\
-          <button class="btn btn-outline-secondary btn-sm dropdown-toggle fw-semibold d-flex align-items-center gap-1" type="button" data-bs-toggle="dropdown">\
-            <i class="bi bi-person-circle"></i>\
-            <span id="headerUserName">User</span>\
-          </button>\
-          <ul class="dropdown-menu dropdown-menu-end shadow-sm">\
-            <li><span class="dropdown-item-text small text-muted" id="headerUserRole">Member</span></li>\
-            <li><hr class="dropdown-divider"></li>\
-            <li><button class="dropdown-item" type="button" data-nav="settings"><i class="bi bi-shield-lock me-2"></i>PIN & Profile</button></li>\
-            <li><button class="dropdown-item text-danger fw-semibold" type="button" id="switchUserBtn"><i class="bi bi-arrow-left-right me-2"></i>Switch Family Member</button></li>\
-          </ul>\
-        </div>\
-      </div>\
-    </nav>\
-\
-    <main class="container py-3" style="max-width: 1080px;">\
-\
-      <!-- SECTION: DASHBOARD -->\
-      <section id="sec-dashboard" class="app-section">\
-        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">\
-          <div>\
-            <h4 class="fw-bold mb-0" id="dashEventTitle">Event Dashboard</h4>\
-            <small class="text-muted" id="dashEventMeta">Real-time family distribution progress</small>\
-          </div>\
-          <div class="d-flex gap-2">\
-            <button class="btn btn-primary fw-semibold" data-nav="add"><i class="bi bi-plus-lg me-1"></i>Add Invitee</button>\
-            <button class="btn btn-outline-primary fw-semibold" data-nav="invitations"><i class="bi bi-search me-1"></i>Find & Mark</button>\
-          </div>\
-        </div>\
-\
-        <div class="row g-2 g-md-3 mb-4">\
-          <div class="col-6 col-md-4 col-lg-2">\
-            <div class="kpi-card">\
-              <div class="kpi-label">Total Invites</div>\
-              <div class="kpi-value text-dark" id="kpiTotal">0</div>\
-            </div>\
-          </div>\
-          <div class="col-6 col-md-4 col-lg-2">\
-            <div class="kpi-card">\
-              <div class="kpi-label">Distributed</div>\
-              <div class="kpi-value text-success" id="kpiDistributed">0</div>\
-            </div>\
-          </div>\
-          <div class="col-6 col-md-4 col-lg-2">\
-            <div class="kpi-card">\
-              <div class="kpi-label">Pending</div>\
-              <div class="kpi-value text-warning" id="kpiPending">0</div>\
-            </div>\
-          </div>\
-          <div class="col-6 col-md-4 col-lg-2">\
-            <div class="kpi-card">\
-              <div class="kpi-label">Revisit</div>\
-              <div class="kpi-value text-danger" id="kpiRevisit">0</div>\
-            </div>\
-          </div>\
-          <div class="col-6 col-md-4 col-lg-2">\
-            <div class="kpi-card">\
-              <div class="kpi-label">Total Guests</div>\
-              <div class="kpi-value text-primary" id="kpiHeadCount">0</div>\
-            </div>\
-          </div>\
-          <div class="col-6 col-md-4 col-lg-2">\
-            <div class="kpi-card">\
-              <div class="kpi-label">Completed</div>\
-              <div class="kpi-value text-success" id="kpiPercent">0%</div>\
-            </div>\
-          </div>\
-        </div>\
-\
-        <div class="card border-0 shadow-sm rounded-4 p-3 mb-4">\
-          <div class="d-flex justify-content-between small fw-semibold mb-1">\
-            <span>Overall Distribution Progress</span>\
-            <span id="dashProgressLabel">0 of 0 invitations delivered</span>\
-          </div>\
-          <div class="progress" style="height: 12px;">\
-            <div id="dashProgressBar" class="progress-bar bg-success" role="progressbar" style="width: 0%"></div>\
-          </div>\
-        </div>\
-\
-        <div class="row g-3">\
-          <div class="col-md-6">\
-            <div class="card border-0 shadow-sm rounded-4 p-3 h-100">\
-              <h6 class="fw-bold mb-3"><i class="bi bi-people-fill text-primary me-2"></i>Family Member Progress</h6>\
-              <div id="dashUserSummary" class="table-responsive"></div>\
-            </div>\
-          </div>\
-          <div class="col-md-6">\
-            <div class="card border-0 shadow-sm rounded-4 p-3 h-100">\
-              <h6 class="fw-bold mb-3"><i class="bi bi-geo-alt-fill text-danger me-2"></i>Top Areas Progress</h6>\
-              <div id="dashAreaSummary" class="table-responsive"></div>\
-            </div>\
-          </div>\
-        </div>\
-      </section>\
-\
-      <!-- SECTION: INVITATIONS LIST -->\
-      <section id="sec-invitations" class="app-section d-none">\
-        <div class="d-flex justify-content-between align-items-center mb-3">\
-          <h4 class="fw-bold mb-0">Invitations (<span id="filteredCountLabel">0</span>)</h4>\
-          <button class="btn btn-primary btn-sm fw-semibold" data-nav="add"><i class="bi bi-plus-lg me-1"></i>Add Invitee</button>\
-        </div>\
-\
-        <div class="card border-0 shadow-sm rounded-4 p-3 mb-3">\
-          <div class="input-group input-group-lg mb-2">\
-            <span class="input-group-text bg-white border-end-0"><i class="bi bi-search text-muted"></i></span>\
-            <input type="search" id="searchInput" class="form-control border-start-0" placeholder="Search name, area, district, or phone..." />\
-            <button class="btn btn-outline-secondary" type="button" id="clearSearchBtn" title="Clear"><i class="bi bi-x-lg"></i></button>\
-          </div>\
-\
-          <div class="row g-2">\
-            <div class="col-6 col-md-3">\
-              <select id="filterStatus" class="form-select form-select-sm">\
-                <option value="ALL">All Statuses</option>\
-                <option value="Pending">Pending Only</option>\
-                <option value="Distributed">Distributed Only</option>\
-                <option value="Revisit Required">Revisit Required</option>\
-                <option value="Cancelled">Cancelled</option>\
-              </select>\
-            </div>\
-            <div class="col-6 col-md-3">\
-              <select id="filterArea" class="form-select form-select-sm">\
-                <option value="ALL">All Areas</option>\
-              </select>\
-            </div>\
-            <div class="col-6 col-md-2">\
-              <select id="filterDistrict" class="form-select form-select-sm">\
-                <option value="ALL">All Districts</option>\
-              </select>\
-            </div>\
-            <div class="col-6 col-md-2">\
-              <select id="filterUser" class="form-select form-select-sm">\
-                <option value="ALL">Distributed By: Any</option>\
-              </select>\
-            </div>\
-            <div class="col-12 col-md-2">\
-              <select id="sortBy" class="form-select form-select-sm">\
-                <option value="name">Sort: Name (A\'96Z)</option>\
-                <option value="area">Sort: Area</option>\
-                <option value="updated">Sort: Recently Updated</option>\
-              </select>\
-            </div>\
-          </div>\
-        </div>\
-\
-        <div id="invitationsListContainer"></div>\
-      </section>\
-\
-      <!-- SECTION: ADD / EDIT INVITEE -->\
-      <section id="sec-add" class="app-section d-none">\
-        <div class="row justify-content-center">\
-          <div class="col-lg-8">\
-            <div class="card border-0 shadow-sm rounded-4 p-4">\
-              <div class="d-flex justify-content-between align-items-center mb-3">\
-                <h4 class="fw-bold mb-0" id="inviteeFormTitle">Add New Invitee</h4>\
-                <button type="button" class="btn btn-outline-secondary btn-sm" id="resetInviteeFormBtn">Clear Form</button>\
-              </div>\
-              <form id="inviteeForm">\
-                <input type="hidden" id="editInvitationId" />\
-                <input type="hidden" id="editContactId" />\
-\
-                <div class="row g-3">\
-                  <div class="col-md-8">\
-                    <label class="form-label fw-semibold">Full Name / Family Name *</label>\
-                    <input type="text" id="invName" class="form-control form-control-lg" placeholder="e.g., Suresh Kumar & Family" required />\
-                  </div>\
-                  <div class="col-md-4">\
-                    <label class="form-label fw-semibold">HeadCount (Guests)</label>\
-                    <input type="number" id="invHeadCount" class="form-control form-control-lg" min="1" max="50" value="1" />\
-                  </div>\
-\
-                  <div class="col-md-4">\
-                    <label class="form-label fw-semibold">Phone Number</label>\
-                    <input type="tel" id="invPhone" class="form-control" placeholder="e.g., 9876543210" />\
-                  </div>\
-                  <div class="col-md-4">\
-                    <label class="form-label fw-semibold">Area / Locality</label>\
-                    <input type="text" id="invArea" class="form-control" list="areaDatalist" placeholder="e.g., Indiranagar" />\
-                    <datalist id="areaDatalist"></datalist>\
-                  </div>\
-                  <div class="col-md-4">\
-                    <label class="form-label fw-semibold">District / City</label>\
-                    <input type="text" id="invDistrict" class="form-control" list="districtDatalist" placeholder="e.g., Bengaluru" />\
-                    <datalist id="districtDatalist"></datalist>\
-                  </div>\
-\
-                  <div class="col-12">\
-                    <label class="form-label fw-semibold">House Address</label>\
-                    <textarea id="invAddress" class="form-control" rows="2" placeholder="Door No, Street, Landmark"></textarea>\
-                  </div>\
-\
-                  <div class="col-12">\
-                    <div class="p-3 bg-light rounded-3 border">\
-                      <label class="form-label fw-bold mb-2"><i class="bi bi-pin-map-fill text-danger me-1"></i>House Location (Optional)</label>\
-                      <div class="mb-2">\
-                        <label class="form-label small text-muted mb-1">Method A: Paste Google Maps Link</label>\
-                        <div class="input-group">\
-                          <input type="url" id="invMapsUrl" class="form-control" placeholder="https://maps.google.com/..." />\
-                          <button type="button" id="previewMapsUrlBtn" class="btn btn-outline-secondary">Open Link</button>\
-                        </div>\
-                      </div>\
-                      <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mt-3 pt-2 border-top">\
-                        <div>\
-                          <div class="small text-muted">Method B: Capture GPS at Invitee's Doorstep</div>\
-                          <div id="capturedGpsLabel" class="small fw-semibold text-success">No GPS coordinates saved</div>\
-                        </div>\
-                        <div class="d-flex gap-2">\
-                          <button type="button" id="captureGpsBtn" class="btn btn-outline-primary btn-sm fw-semibold">\
-                            <i class="bi bi-crosshair me-1"></i>Capture My Current Location\
-                          </button>\
-                          <button type="button" id="clearGpsBtn" class="btn btn-outline-danger btn-sm d-none">Clear</button>\
-                        </div>\
-                      </div>\
-                      <input type="hidden" id="invLat" />\
-                      <input type="hidden" id="invLng" />\
-                    </div>\
-                  </div>\
-\
-                  <div class="col-12">\
-                    <label class="form-label fw-semibold">Additional Notes</label>\
-                    <input type="text" id="invNotes" class="form-control" placeholder="e.g., Give 2 boxes of sweets, evening visit preferred" />\
-                  </div>\
-                </div>\
-\
-                <div class="d-flex gap-2 mt-4">\
-                  <button type="submit" class="btn btn-primary btn-lg flex-grow-1 fw-semibold" id="saveInviteeBtn">Save Invitee</button>\
-                  <button type="button" class="btn btn-outline-secondary btn-lg" data-nav="invitations">Cancel</button>\
-                </div>\
-              </form>\
-            </div>\
-          </div>\
-        </div>\
-      </section>\
-\
-      <!-- SECTION: EXCEL UPLOAD -->\
-      <section id="sec-upload" class="app-section d-none">\
-        <div class="card border-0 shadow-sm rounded-4 p-4 mb-3">\
-          <h4 class="fw-bold mb-1">Bulk Excel Upload</h4>\
-          <p class="text-muted small mb-3">\
-            Upload an <strong>.xlsx</strong> or <strong>.xls</strong> file. The first 5 columns are read strictly by position (header names are ignored):<br>\
-            <span class="badge bg-primary-subtle text-primary">Col 1: Name (Mandatory)</span>\
-            <span class="badge bg-secondary-subtle text-dark">Col 2: Area</span>\
-            <span class="badge bg-secondary-subtle text-dark">Col 3: District</span>\
-            <span class="badge bg-secondary-subtle text-dark">Col 4: HeadCount</span>\
-            <span class="badge bg-secondary-subtle text-dark">Col 5: PhoneNumber</span>\
-          </p>\
-\
-          <div class="row g-3 align-items-end">\
-            <div class="col-md-6">\
-              <label class="form-label fw-semibold">Select Excel File (.xlsx / .xls)</label>\
-              <input type="file" id="excelFileInput" class="form-control" accept=".xlsx,.xls" />\
-            </div>\
-            <div class="col-md-3">\
-              <div class="form-check mb-2">\
-                <input class="form-check-input" type="checkbox" id="excelSkipHeader" checked />\
-                <label class="form-check-label small fw-semibold" for="excelSkipHeader">First row is header</label>\
-              </div>\
-            </div>\
-            <div class="col-md-3">\
-              <label class="form-label fw-semibold small">When Duplicate Found:</label>\
-              <select id="duplicateStrategy" class="form-select form-select-sm">\
-                <option value="skip">Skip Duplicate</option>\
-                <option value="update">Update Existing Contact</option>\
-                <option value="separate">Import as Separate Entry</option>\
-              </select>\
-            </div>\
-          </div>\
-        </div>\
-\
-        <div id="excelPreviewCard" class="card border-0 shadow-sm rounded-4 p-4 d-none">\
-          <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">\
-            <div>\
-              <h5 class="fw-bold mb-0">Upload Preview</h5>\
-              <small id="excelSummaryStats" class="text-muted"></small>\
-            </div>\
-            <button id="confirmExcelImportBtn" class="btn btn-success fw-semibold">\
-              <i class="bi bi-cloud-upload me-1"></i>Import Valid Rows to Active Event\
-            </button>\
-          </div>\
-\
-          <div id="excelInvalidAlert" class="alert alert-warning d-none"></div>\
-\
-          <div class="table-responsive" style="max-height: 400px;">\
-            <table class="table table-sm table-bordered align-middle">\
-              <thead class="table-light">\
-                <tr>\
-                  <th>Row</th>\
-                  <th>Status</th>\
-                  <th>Name</th>\
-                  <th>Area</th>\
-                  <th>District</th>\
-                  <th>HeadCount</th>\
-                  <th>Phone</th>\
-                </tr>\
-              </thead>\
-              <tbody id="excelPreviewBody"></tbody>\
-            </table>\
-          </div>\
-        </div>\
-      </section>\
-\
-      <!-- SECTION: REPORTS & EXPORT -->\
-      <section id="sec-reports" class="app-section d-none">\
-        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">\
-          <h4 class="fw-bold mb-0">Reports & Excel Export</h4>\
-          <div class="btn-group flex-wrap">\
-            <button class="btn btn-success btn-sm fw-semibold" id="exportAllBtn"><i class="bi bi-file-earmark-excel me-1"></i>Export All</button>\
-            <button class="btn btn-warning btn-sm fw-semibold" id="exportPendingBtn">Pending</button>\
-            <button class="btn btn-outline-success btn-sm fw-semibold" id="exportDistributedBtn">Distributed</button>\
-            <button class="btn btn-outline-primary btn-sm fw-semibold" id="exportAreaBtn">Area Report</button>\
-            <button class="btn btn-outline-dark btn-sm fw-semibold" id="exportHistoryBtn">Audit Log</button>\
-          </div>\
-        </div>\
-\
-        <div class="row g-3 mb-4">\
-          <div class="col-md-6">\
-            <div class="card border-0 shadow-sm rounded-4 p-3 h-100">\
-              <h6 class="fw-bold mb-3">User-Wise Distribution Report</h6>\
-              <div id="reportUserTable" class="table-responsive"></div>\
-            </div>\
-          </div>\
-          <div class="col-md-6">\
-            <div class="card border-0 shadow-sm rounded-4 p-3 h-100">\
-              <h6 class="fw-bold mb-3">Daily Distribution Activity</h6>\
-              <div id="reportDailyTable" class="table-responsive"></div>\
-            </div>\
-          </div>\
-          <div class="col-md-6">\
-            <div class="card border-0 shadow-sm rounded-4 p-3 h-100">\
-              <h6 class="fw-bold mb-3">Area-Wise Distribution Report</h6>\
-              <div id="reportAreaTable" class="table-responsive"></div>\
-            </div>\
-          </div>\
-          <div class="col-md-6">\
-            <div class="card border-0 shadow-sm rounded-4 p-3 h-100">\
-              <h6 class="fw-bold mb-3">District-Wise Distribution Report</h6>\
-              <div id="reportDistrictTable" class="table-responsive"></div>\
-            </div>\
-          </div>\
-        </div>\
-\
-        <div class="card border-0 shadow-sm rounded-4 p-3">\
-          <h6 class="fw-bold mb-3">Recent Distribution History</h6>\
-          <div id="reportHistoryTable" class="table-responsive"></div>\
-        </div>\
-      </section>\
-\
-      <!-- SECTION: EVENTS MANAGEMENT -->\
-      <section id="sec-events" class="app-section d-none">\
-        <div class="d-flex justify-content-between align-items-center mb-3">\
-          <div>\
-            <h4 class="fw-bold mb-0">Family Events</h4>\
-            <small class="text-muted">Each event tracks invitations independently while reusing your family contact directory.</small>\
-          </div>\
-          <button id="openCreateEventModalBtn" class="btn btn-primary fw-semibold admin-only"><i class="bi bi-plus-lg me-1"></i>New Event</button>\
-        </div>\
-\
-        <div id="eventsListContainer" class="row g-3"></div>\
-      </section>\
-\
-      <!-- SECTION: SETTINGS & USER MANAGEMENT -->\
-      <section id="sec-settings" class="app-section d-none">\
-        <h4 class="fw-bold mb-3">Settings & Family Access</h4>\
-\
-        <div class="row g-3">\
-          <div class="col-md-6">\
-            <div class="card border-0 shadow-sm rounded-4 p-4 h-100">\
-              <h5 class="fw-bold mb-2"><i class="bi bi-shield-lock text-primary me-2"></i>My Security PIN</h5>\
-              <p class="text-muted small">Protect your account when selecting your name on shared devices.</p>\
-\
-              <div class="form-check form-switch mb-3">\
-                <input class="form-check-input" type="checkbox" id="myPinToggle" />\
-                <label class="form-check-label fw-semibold" for="myPinToggle">Require 4-Digit PIN for my login</label>\
-              </div>\
-\
-              <form id="changeMyPinForm" class="mt-2">\
-                <label class="form-label small fw-semibold">Set / Change My 4-Digit PIN</label>\
-                <div class="input-group">\
-                  <input type="password" inputmode="numeric" maxlength="4" pattern="\\d\{4\}" id="newMyPinInput" class="form-control" placeholder="Enter 4 digits" />\
-                  <button class="btn btn-primary fw-semibold" type="submit">Save PIN</button>\
-                </div>\
-              </form>\
-            </div>\
-          </div>\
-\
-          <div class="col-md-6 admin-only">\
-            <div class="card border-0 shadow-sm rounded-4 p-4 h-100">\
-              <h5 class="fw-bold mb-2"><i class="bi bi-database-down text-success me-2"></i>Admin Backup & Restore</h5>\
-              <p class="text-muted small">Download a complete JSON snapshot of all contacts, events, and invitations.</p>\
-              <div class="d-flex flex-wrap gap-2 mt-3">\
-                <button id="downloadJsonBackupBtn" class="btn btn-outline-success fw-semibold">\
-                  <i class="bi bi-download me-1"></i>Download Full JSON Backup\
-                </button>\
-                <label class="btn btn-outline-secondary fw-semibold mb-0">\
-                  <i class="bi bi-upload me-1"></i>Restore JSON Backup\
-                  <input type="file" id="restoreJsonInput" accept=".json" hidden />\
-                </label>\
-              </div>\
-            </div>\
-          </div>\
-\
-          <div class="col-12 admin-only">\
-            <div class="card border-0 shadow-sm rounded-4 p-4">\
-              <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">\
-                <div>\
-                  <h5 class="fw-bold mb-0"><i class="bi bi-people text-primary me-2"></i>Family Members</h5>\
-                  <small class="text-muted">Manage family logins, roles, and PIN resets.</small>\
-                </div>\
-                <button class="btn btn-primary btn-sm fw-semibold" data-bs-toggle="modal" data-bs-target="#createUserModal">\
-                  <i class="bi bi-person-plus me-1"></i>Add Family Member\
-                </button>\
-              </div>\
-              <div id="adminUsersTable" class="table-responsive"></div>\
-            </div>\
-          </div>\
-        </div>\
-      </section>\
-\
-    </main>\
-\
-    <!-- Mobile Bottom Navigation Bar -->\
-    <nav class="mobile-bottom-nav d-lg-none">\
-      <button class="mobile-nav-btn active" data-nav="dashboard"><i class="bi bi-speedometer2"></i><span>Home</span></button>\
-      <button class="mobile-nav-btn" data-nav="invitations"><i class="bi bi-card-checklist"></i><span>Invites</span></button>\
-      <button class="mobile-nav-btn" data-nav="add"><i class="bi bi-plus-circle-fill text-primary"></i><span>Add</span></button>\
-      <button class="mobile-nav-btn" data-nav="reports"><i class="bi bi-bar-chart-line"></i><span>Reports</span></button>\
-      <button class="mobile-nav-btn" data-nav="settings"><i class="bi bi-gear"></i><span>More</span></button>\
-    </nav>\
-  </div>\
-\
-  <!-- MODALS -->\
-  <div class="modal fade" id="statusModal" tabindex="-1">\
-    <div class="modal-dialog modal-dialog-centered">\
-      <div class="modal-content rounded-4 border-0">\
-        <div class="modal-header">\
-          <h5 class="modal-title fw-bold" id="statusModalTitle">Update Invitation Status</h5>\
-          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>\
-        </div>\
-        <div class="modal-body">\
-          <input type="hidden" id="statusInvId" />\
-          <div class="mb-3">\
-            <label class="form-label fw-semibold">Status</label>\
-            <select id="statusSelect" class="form-select form-select-lg">\
-              <option value="Distributed">Distributed</option>\
-              <option value="Pending">Pending</option>\
-              <option value="Revisit Required">Revisit Required</option>\
-              <option value="Cancelled">Cancelled</option>\
-            </select>\
-          </div>\
-          <div class="mb-2">\
-            <label class="form-label fw-semibold">Remarks (Optional)</label>\
-            <input type="text" id="statusRemarks" class="form-control" placeholder="e.g., Handed to uncle, house locked" />\
-          </div>\
-        </div>\
-        <div class="modal-footer">\
-          <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>\
-          <button type="button" id="saveStatusBtn" class="btn btn-primary fw-semibold">Update Status</button>\
-        </div>\
-      </div>\
-    </div>\
-  </div>\
-\
-  <div class="modal fade" id="createUserModal" tabindex="-1">\
-    <div class="modal-dialog modal-dialog-centered">\
-      <div class="modal-content rounded-4 border-0">\
-        <form id="createUserForm">\
-          <div class="modal-header">\
-            <h5 class="modal-title fw-bold">Add Family Member</h5>\
-            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>\
-          </div>\
-          <div class="modal-body">\
-            <div class="mb-3">\
-              <label class="form-label fw-semibold">Display Name *</label>\
-              <input type="text" id="newUserName" class="form-control" placeholder="e.g., Kavita (Mom)" required />\
-            </div>\
-            <div class="row g-2 mb-3">\
-              <div class="col-6">\
-                <label class="form-label fw-semibold">Phone (Optional)</label>\
-                <input type="tel" id="newUserPhone" class="form-control" />\
-              </div>\
-              <div class="col-6">\
-                <label class="form-label fw-semibold">Relationship</label>\
-                <input type="text" id="newUserRel" class="form-control" placeholder="e.g., Mother" />\
-              </div>\
-            </div>\
-            <div class="mb-3">\
-              <label class="form-label fw-semibold">Role</label>\
-              <select id="newUserRole" class="form-select">\
-                <option value="member">Family Member (Standard)</option>\
-                <option value="admin">Administrator</option>\
-              </select>\
-            </div>\
-            <div class="mb-2">\
-              <label class="form-label fw-semibold">Initial 4-Digit PIN (Optional)</label>\
-              <input type="password" inputmode="numeric" maxlength="4" pattern="\\d\{4\}" id="newUserPin" class="form-control" placeholder="Leave blank for direct login" />\
-            </div>\
-          </div>\
-          <div class="modal-footer">\
-            <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>\
-            <button type="submit" class="btn btn-primary fw-semibold">Create User</button>\
-          </div>\
-        </form>\
-      </div>\
-    </div>\
-  </div>\
-\
-  <div class="modal fade" id="eventModal" tabindex="-1">\
-    <div class="modal-dialog modal-dialog-centered">\
-      <div class="modal-content rounded-4 border-0">\
-        <form id="eventForm">\
-          <div class="modal-header">\
-            <h5 class="modal-title fw-bold" id="eventModalTitle">Create New Event</h5>\
-            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>\
-          </div>\
-          <div class="modal-body">\
-            <input type="hidden" id="editEventId" />\
-            <div class="mb-3">\
-              <label class="form-label fw-semibold">Event Name *</label>\
-              <input type="text" id="eventNameInput" class="form-control" placeholder="e.g., Housewarming Ceremony" required />\
-            </div>\
-            <div class="row g-2 mb-3">\
-              <div class="col-6">\
-                <label class="form-label fw-semibold">Event Type</label>\
-                <select id="eventTypeInput" class="form-select">\
-                  <option value="Wedding">Wedding</option>\
-                  <option value="Engagement">Engagement</option>\
-                  <option value="Housewarming">Housewarming</option>\
-                  <option value="Birthday">Birthday</option>\
-                  <option value="Other">Other Family Function</option>\
-                </select>\
-              </div>\
-              <div class="col-6">\
-                <label class="form-label fw-semibold">Event Date</label>\
-                <input type="date" id="eventDateInput" class="form-control" />\
-              </div>\
-            </div>\
-            <div class="form-check" id="copyContactsOptionBox">\
-              <input class="form-check-input" type="checkbox" id="importExistingContactsCheck" />\
-              <label class="form-check-label small" for="importExistingContactsCheck">\
-                Add all existing family contacts to this event as <strong>Pending</strong>\
-              </label>\
-            </div>\
-          </div>\
-          <div class="modal-footer">\
-            <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>\
-            <button type="submit" class="btn btn-primary fw-semibold">Save Event</button>\
-          </div>\
-        </form>\
-      </div>\
-    </div>\
-  </div>\
-\
-  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>\
-  <script type="module" src="./app.js"></script>\
-</body>\
-</html>}
+  <div id="loadingOverlay">
+    <div class="spinner-border text-primary mb-2" role="status"></div>
+    <div id="loadingText" class="fw-semibold text-secondary">Connecting to InviteTrack...</div>
+  </div>
+
+  <div class="toast-container position-fixed top-0 end-0 p-3" style="z-index: 1080;">
+    <div id="appToast" class="toast align-items-center border-0" role="alert">
+      <div class="d-flex">
+        <div id="appToastBody" class="toast-body fw-semibold"></div>
+        <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- VIEW 1: FIRST-TIME ADMIN SETUP -->
+  <div id="setupScreen" class="container py-5 d-none">
+    <div class="row justify-content-center">
+      <div class="col-md-6 col-lg-5">
+        <div class="card shadow-sm border-0 rounded-4 p-4">
+          <div class="text-center mb-3">
+            <span class="badge bg-primary-subtle text-primary px-3 py-2 rounded-pill mb-2">Initial Setup</span>
+            <h3 class="fw-bold">Welcome to InviteTrack</h3>
+            <p class="text-muted small">Set up your family workspace and administrator account to begin.</p>
+          </div>
+          <form id="setupForm">
+            <div class="mb-3">
+              <label class="form-label fw-semibold">Family / Group Name *</label>
+              <input type="text" id="setupFamilyName" class="form-control form-control-lg" placeholder="e.g., Sharma Family" required />
+            </div>
+            <div class="mb-3">
+              <label class="form-label fw-semibold">Admin Display Name *</label>
+              <input type="text" id="setupAdminName" class="form-control form-control-lg" placeholder="e.g., Rajesh (Dad)" required />
+            </div>
+            <div class="row g-2 mb-3">
+              <div class="col-6">
+                <label class="form-label fw-semibold">Phone (Optional)</label>
+                <input type="tel" id="setupAdminPhone" class="form-control" placeholder="9876543210" />
+              </div>
+              <div class="col-6">
+                <label class="form-label fw-semibold">Relationship</label>
+                <input type="text" id="setupAdminRel" class="form-control" placeholder="e.g., Father" />
+              </div>
+            </div>
+            <div class="mb-3">
+              <label class="form-label fw-semibold">Optional 4-Digit Admin PIN</label>
+              <input type="password" inputmode="numeric" maxlength="4" pattern="\d{4}" id="setupAdminPin" class="form-control" placeholder="Leave blank for no PIN" />
+              <div class="form-text">You can enable, disable, or change PINs anytime in Settings.</div>
+            </div>
+            <div class="mb-4">
+              <label class="form-label fw-semibold">First Event Name *</label>
+              <input type="text" id="setupFirstEvent" class="form-control" placeholder="e.g., Ananya's Wedding" required />
+            </div>
+            <button type="submit" class="btn btn-primary btn-lg w-100 fw-semibold">Create Family Workspace</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- VIEW 2: FAMILY MEMBER SELECTION & PIN LOGIN SCREEN -->
+  <div id="loginScreen" class="container py-5 d-none">
+    <div class="row justify-content-center">
+      <div class="col-lg-8 text-center mb-4">
+        <div class="d-inline-flex align-items-center gap-2 bg-white px-3 py-1 rounded-pill border mb-2">
+          <i class="bi bi-envelope-paper-heart-fill text-primary"></i>
+          <span class="fw-bold text-primary">InviteTrack</span>
+        </div>
+        <h2 id="loginFamilyTitle" class="fw-bold mb-1">Family Invitation Tracker</h2>
+        <p class="text-muted">Tap your name to continue</p>
+      </div>
+    </div>
+
+    <div id="userCardsGrid" class="row g-3 justify-content-center" style="max-width: 780px; margin: 0 auto;"></div>
+
+    <div id="pinPromptBox" class="row justify-content-center mt-4 d-none">
+      <div class="col-sm-8 col-md-5">
+        <div class="card border-0 shadow-sm rounded-4 p-4 text-center">
+          <h5 class="fw-bold mb-1" id="pinPromptUserName">Enter 4-Digit PIN</h5>
+          <p class="text-muted small mb-3">Security PIN is enabled for this profile</p>
+          <form id="pinLoginForm">
+            <input type="password" inputmode="numeric" maxlength="4" pattern="\d{4}" id="pinLoginInput" class="form-control pin-input mb-3" placeholder="••••" required autocomplete="off" />
+            <div id="pinLoginError" class="text-danger small fw-semibold mb-2 d-none">Incorrect PIN. Please try again.</div>
+            <div class="d-flex gap-2">
+              <button type="button" id="cancelPinBtn" class="btn btn-outline-secondary w-50">Back</button>
+              <button type="submit" class="btn btn-primary w-50 fw-semibold">Unlock</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- VIEW 3: MAIN SINGLE PAGE APPLICATION SHELL -->
+  <div id="mainApp" class="d-none">
+    <nav class="navbar navbar-expand-lg bg-white border-bottom sticky-top">
+      <div class="container-fluid px-3">
+        <a class="navbar-brand fw-bold text-primary d-flex align-items-center gap-2" href="#" data-nav="dashboard">
+          <i class="bi bi-envelope-paper-heart-fill"></i>
+          <span>InviteTrack</span>
+          <span id="connDot" class="conn-dot conn-online" title="Connected to Cloud"></span>
+        </a>
+
+        <div class="d-flex align-items-center gap-2 ms-auto me-lg-3">
+          <select id="activeEventSelector" class="form-select form-select-sm fw-semibold border-primary-subtle bg-light" style="max-width: 210px;" aria-label="Select Active Event"></select>
+        </div>
+
+        <div class="collapse navbar-collapse" id="desktopNavbar">
+          <ul class="navbar-nav ms-auto align-items-lg-center gap-1">
+            <li class="nav-item"><a class="nav-link fw-semibold active" href="#" data-nav="dashboard"><i class="bi bi-speedometer2 me-1"></i>Dashboard</a></li>
+            <li class="nav-item"><a class="nav-link fw-semibold" href="#" data-nav="invitations"><i class="bi bi-card-checklist me-1"></i>Invitations</a></li>
+            <li class="nav-item"><a class="nav-link fw-semibold" href="#" data-nav="add"><i class="bi bi-person-plus me-1"></i>Add Invitee</a></li>
+            <li class="nav-item"><a class="nav-link fw-semibold" href="#" data-nav="upload"><i class="bi bi-file-earmark-spreadsheet me-1"></i>Excel Upload</a></li>
+            <li class="nav-item"><a class="nav-link fw-semibold" href="#" data-nav="reports"><i class="bi bi-bar-chart-line me-1"></i>Reports</a></li>
+            <li class="nav-item"><a class="nav-link fw-semibold" href="#" data-nav="events"><i class="bi bi-calendar-event me-1"></i>Events</a></li>
+            <li class="nav-item"><a class="nav-link fw-semibold" href="#" data-nav="settings"><i class="bi bi-gear me-1"></i>Settings</a></li>
+          </ul>
+        </div>
+
+        <div class="dropdown ms-2">
+          <button class="btn btn-outline-secondary btn-sm dropdown-toggle fw-semibold d-flex align-items-center gap-1" type="button" data-bs-toggle="dropdown">
+            <i class="bi bi-person-circle"></i>
+            <span id="headerUserName">User</span>
+          </button>
+          <ul class="dropdown-menu dropdown-menu-end shadow-sm">
+            <li><span class="dropdown-item-text small text-muted" id="headerUserRole">Member</span></li>
+            <li><hr class="dropdown-divider"></li>
+            <li><button class="dropdown-item" type="button" data-nav="settings"><i class="bi bi-shield-lock me-2"></i>PIN & Profile</button></li>
+            <li><button class="dropdown-item text-danger fw-semibold" type="button" id="switchUserBtn"><i class="bi bi-arrow-left-right me-2"></i>Switch Family Member</button></li>
+          </ul>
+        </div>
+      </div>
+    </nav>
+
+    <main class="container py-3" style="max-width: 1080px;">
+
+      <!-- SECTION: DASHBOARD -->
+      <section id="sec-dashboard" class="app-section">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+          <div>
+            <h4 class="fw-bold mb-0" id="dashEventTitle">Event Dashboard</h4>
+            <small class="text-muted" id="dashEventMeta">Real-time family distribution progress</small>
+          </div>
+          <div class="d-flex gap-2">
+            <button class="btn btn-primary fw-semibold" data-nav="add"><i class="bi bi-plus-lg me-1"></i>Add Invitee</button>
+            <button class="btn btn-outline-primary fw-semibold" data-nav="invitations"><i class="bi bi-search me-1"></i>Find & Mark</button>
+          </div>
+        </div>
+
+        <div class="row g-2 g-md-3 mb-4">
+          <div class="col-6 col-md-4 col-lg-2">
+            <div class="kpi-card">
+              <div class="kpi-label">Total Invites</div>
+              <div class="kpi-value text-dark" id="kpiTotal">0</div>
+            </div>
+          </div>
+          <div class="col-6 col-md-4 col-lg-2">
+            <div class="kpi-card">
+              <div class="kpi-label">Distributed</div>
+              <div class="kpi-value text-success" id="kpiDistributed">0</div>
+            </div>
+          </div>
+          <div class="col-6 col-md-4 col-lg-2">
+            <div class="kpi-card">
+              <div class="kpi-label">Pending</div>
+              <div class="kpi-value text-warning" id="kpiPending">0</div>
+            </div>
+          </div>
+          <div class="col-6 col-md-4 col-lg-2">
+            <div class="kpi-card">
+              <div class="kpi-label">Revisit</div>
+              <div class="kpi-value text-danger" id="kpiRevisit">0</div>
+            </div>
+          </div>
+          <div class="col-6 col-md-4 col-lg-2">
+            <div class="kpi-card">
+              <div class="kpi-label">Total Guests</div>
+              <div class="kpi-value text-primary" id="kpiHeadCount">0</div>
+            </div>
+          </div>
+          <div class="col-6 col-md-4 col-lg-2">
+            <div class="kpi-card">
+              <div class="kpi-label">Completed</div>
+              <div class="kpi-value text-success" id="kpiPercent">0%</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card border-0 shadow-sm rounded-4 p-3 mb-4">
+          <div class="d-flex justify-content-between small fw-semibold mb-1">
+            <span>Overall Distribution Progress</span>
+            <span id="dashProgressLabel">0 of 0 invitations delivered</span>
+          </div>
+          <div class="progress" style="height: 12px;">
+            <div id="dashProgressBar" class="progress-bar bg-success" role="progressbar" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <div class="row g-3">
+          <div class="col-md-6">
+            <div class="card border-0 shadow-sm rounded-4 p-3 h-100">
+              <h6 class="fw-bold mb-3"><i class="bi bi-people-fill text-primary me-2"></i>Family Member Progress</h6>
+              <div id="dashUserSummary" class="table-responsive"></div>
+            </div>
+          </div>
+          <div class="col-md-6">
+            <div class="card border-0 shadow-sm rounded-4 p-3 h-100">
+              <h6 class="fw-bold mb-3"><i class="bi bi-geo-alt-fill text-danger me-2"></i>Top Areas Progress</h6>
+              <div id="dashAreaSummary" class="table-responsive"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION: INVITATIONS LIST -->
+      <section id="sec-invitations" class="app-section d-none">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h4 class="fw-bold mb-0">Invitations (<span id="filteredCountLabel">0</span>)</h4>
+          <button class="btn btn-primary btn-sm fw-semibold" data-nav="add"><i class="bi bi-plus-lg me-1"></i>Add Invitee</button>
+        </div>
+
+        <div class="card border-0 shadow-sm rounded-4 p-3 mb-3">
+          <div class="input-group input-group-lg mb-2">
+            <span class="input-group-text bg-white border-end-0"><i class="bi bi-search text-muted"></i></span>
+            <input type="search" id="searchInput" class="form-control border-start-0" placeholder="Search name, area, district, or phone..." />
+            <button class="btn btn-outline-secondary" type="button" id="clearSearchBtn" title="Clear"><i class="bi bi-x-lg"></i></button>
+          </div>
+
+          <div class="row g-2">
+            <div class="col-6 col-md-3">
+              <select id="filterStatus" class="form-select form-select-sm">
+                <option value="ALL">All Statuses</option>
+                <option value="Pending">Pending Only</option>
+                <option value="Distributed">Distributed Only</option>
+                <option value="Revisit Required">Revisit Required</option>
+                <option value="Cancelled">Cancelled</option>
+              </select>
+            </div>
+            <div class="col-6 col-md-3">
+              <select id="filterArea" class="form-select form-select-sm">
+                <option value="ALL">All Areas</option>
+              </select>
+            </div>
+            <div class="col-6 col-md-2">
+              <select id="filterDistrict" class="form-select form-select-sm">
+                <option value="ALL">All Districts</option>
+              </select>
+            </div>
+            <div class="col-6 col-md-2">
+              <select id="filterUser" class="form-select form-select-sm">
+                <option value="ALL">Distributed By: Any</option>
+              </select>
+            </div>
+            <div class="col-12 col-md-2">
+              <select id="sortBy" class="form-select form-select-sm">
+                <option value="name">Sort: Name (A–Z)</option>
+                <option value="area">Sort: Area</option>
+                <option value="updated">Sort: Recently Updated</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div id="invitationsListContainer"></div>
+      </section>
+
+      <!-- SECTION: ADD / EDIT INVITEE -->
+      <section id="sec-add" class="app-section d-none">
+        <div class="row justify-content-center">
+          <div class="col-lg-8">
+            <div class="card border-0 shadow-sm rounded-4 p-4">
+              <div class="d-flex justify-content-between align-items-center mb-3">
+                <h4 class="fw-bold mb-0" id="inviteeFormTitle">Add New Invitee</h4>
+                <button type="button" class="btn btn-outline-secondary btn-sm" id="resetInviteeFormBtn">Clear Form</button>
+              </div>
+              <form id="inviteeForm">
+                <input type="hidden" id="editInvitationId" />
+                <input type="hidden" id="editContactId" />
+
+                <div class="row g-3">
+                  <div class="col-md-8">
+                    <label class="form-label fw-semibold">Full Name / Family Name *</label>
+                    <input type="text" id="invName" class="form-control form-control-lg" placeholder="e.g., Suresh Kumar & Family" required />
+                  </div>
+                  <div class="col-md-4">
+                    <label class="form-label fw-semibold">HeadCount (Guests)</label>
+                    <input type="number" id="invHeadCount" class="form-control form-control-lg" min="1" max="50" value="1" />
+                  </div>
+
+                  <div class="col-md-4">
+                    <label class="form-label fw-semibold">Phone Number</label>
+                    <input type="tel" id="invPhone" class="form-control" placeholder="e.g., 9876543210" />
+                  </div>
+                  <div class="col-md-4">
+                    <label class="form-label fw-semibold">Area / Locality</label>
+                    <input type="text" id="invArea" class="form-control" list="areaDatalist" placeholder="e.g., Indiranagar" />
+                    <datalist id="areaDatalist"></datalist>
+                  </div>
+                  <div class="col-md-4">
+                    <label class="form-label fw-semibold">District / City</label>
+                    <input type="text" id="invDistrict" class="form-control" list="districtDatalist" placeholder="e.g., Bengaluru" />
+                    <datalist id="districtDatalist"></datalist>
+                  </div>
+
+                  <div class="col-12">
+                    <label class="form-label fw-semibold">House Address</label>
+                    <textarea id="invAddress" class="form-control" rows="2" placeholder="Door No, Street, Landmark"></textarea>
+                  </div>
+
+                  <div class="col-12">
+                    <div class="p-3 bg-light rounded-3 border">
+                      <label class="form-label fw-bold mb-2"><i class="bi bi-pin-map-fill text-danger me-1"></i>House Location (Optional)</label>
+                      <div class="mb-2">
+                        <label class="form-label small text-muted mb-1">Method A: Paste Google Maps Link</label>
+                        <div class="input-group">
+                          <input type="url" id="invMapsUrl" class="form-control" placeholder="https://maps.google.com/..." />
+                          <button type="button" id="previewMapsUrlBtn" class="btn btn-outline-secondary">Open Link</button>
+                        </div>
+                      </div>
+                      <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mt-3 pt-2 border-top">
+                        <div>
+                          <div class="small text-muted">Method B: Capture GPS at Invitee's Doorstep</div>
+                          <div id="capturedGpsLabel" class="small fw-semibold text-success">No GPS coordinates saved</div>
+                        </div>
+                        <div class="d-flex gap-2">
+                          <button type="button" id="captureGpsBtn" class="btn btn-outline-primary btn-sm fw-semibold">
+                            <i class="bi bi-crosshair me-1"></i>Capture My Current Location
+                          </button>
+                          <button type="button" id="clearGpsBtn" class="btn btn-outline-danger btn-sm d-none">Clear</button>
+                        </div>
+                      </div>
+                      <input type="hidden" id="invLat" />
+                      <input type="hidden" id="invLng" />
+                    </div>
+                  </div>
+
+                  <div class="col-12">
+                    <label class="form-label fw-semibold">Additional Notes</label>
+                    <input type="text" id="invNotes" class="form-control" placeholder="e.g., Give 2 boxes of sweets, evening visit preferred" />
+                  </div>
+                </div>
+
+                <div class="d-flex gap-2 mt-4">
+                  <button type="submit" class="btn btn-primary btn-lg flex-grow-1 fw-semibold" id="saveInviteeBtn">Save Invitee</button>
+                  <button type="button" class="btn btn-outline-secondary btn-lg" data-nav="invitations">Cancel</button>
+                </div>
+              </form>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION: EXCEL UPLOAD -->
+      <section id="sec-upload" class="app-section d-none">
+        <div class="card border-0 shadow-sm rounded-4 p-4 mb-3">
+          <h4 class="fw-bold mb-1">Bulk Excel Upload</h4>
+          <p class="text-muted small mb-3">
+            Upload an <strong>.xlsx</strong> or <strong>.xls</strong> file. The first 5 columns are read strictly by position (header names are ignored):<br>
+            <span class="badge bg-primary-subtle text-primary">Col 1: Name (Mandatory)</span>
+            <span class="badge bg-secondary-subtle text-dark">Col 2: Area</span>
+            <span class="badge bg-secondary-subtle text-dark">Col 3: District</span>
+            <span class="badge bg-secondary-subtle text-dark">Col 4: HeadCount</span>
+            <span class="badge bg-secondary-subtle text-dark">Col 5: PhoneNumber</span>
+          </p>
+
+          <div class="row g-3 align-items-end">
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">Select Excel File (.xlsx / .xls)</label>
+              <input type="file" id="excelFileInput" class="form-control" accept=".xlsx,.xls" />
+            </div>
+            <div class="col-md-3">
+              <div class="form-check mb-2">
+                <input class="form-check-input" type="checkbox" id="excelSkipHeader" checked />
+                <label class="form-check-label small fw-semibold" for="excelSkipHeader">First row is header</label>
+              </div>
+            </div>
+            <div class="col-md-3">
+              <label class="form-label fw-semibold small">When Duplicate Found:</label>
+              <select id="duplicateStrategy" class="form-select form-select-sm">
+                <option value="skip">Skip Duplicate</option>
+                <option value="update">Update Existing Contact</option>
+                <option value="separate">Import as Separate Entry</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div id="excelPreviewCard" class="card border-0 shadow-sm rounded-4 p-4 d-none">
+          <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+            <div>
+              <h5 class="fw-bold mb-0">Upload Preview</h5>
+              <small id="excelSummaryStats" class="text-muted"></small>
+            </div>
+            <button id="confirmExcelImportBtn" class="btn btn-success fw-semibold">
+              <i class="bi bi-cloud-upload me-1"></i>Import Valid Rows to Active Event
+            </button>
+          </div>
+
+          <div id="excelInvalidAlert" class="alert alert-warning d-none"></div>
+
+          <div class="table-responsive" style="max-height: 400px;">
+            <table class="table table-sm table-bordered align-middle">
+              <thead class="table-light">
+                <tr>
+                  <th>Row</th>
+                  <th>Status</th>
+                  <th>Name</th>
+                  <th>Area</th>
+                  <th>District</th>
+                  <th>HeadCount</th>
+                  <th>Phone</th>
+                </tr>
+              </thead>
+              <tbody id="excelPreviewBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION: REPORTS & EXPORT -->
+      <section id="sec-reports" class="app-section d-none">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+          <h4 class="fw-bold mb-0">Reports & Excel Export</h4>
+          <div class="btn-group flex-wrap">
+            <button class="btn btn-success btn-sm fw-semibold" id="exportAllBtn"><i class="bi bi-file-earmark-excel me-1"></i>Export All</button>
+            <button class="btn btn-warning btn-sm fw-semibold" id="exportPendingBtn">Pending</button>
+            <button class="btn btn-outline-success btn-sm fw-semibold" id="exportDistributedBtn">Distributed</button>
+            <button class="btn btn-outline-primary btn-sm fw-semibold" id="exportAreaBtn">Area Report</button>
+            <button class="btn btn-outline-dark btn-sm fw-semibold" id="exportHistoryBtn">Audit Log</button>
+          </div>
+        </div>
+
+        <div class="row g-3 mb-4">
+          <div class="col-md-6">
+            <div class="card border-0 shadow-sm rounded-4 p-3 h-100">
+              <h6 class="fw-bold mb-3">User-Wise Distribution Report</h6>
+              <div id="reportUserTable" class="table-responsive"></div>
+            </div>
+          </div>
+          <div class="col-md-6">
+            <div class="card border-0 shadow-sm rounded-4 p-3 h-100">
+              <h6 class="fw-bold mb-3">Daily Distribution Activity</h6>
+              <div id="reportDailyTable" class="table-responsive"></div>
+            </div>
+          </div>
+          <div class="col-md-6">
+            <div class="card border-0 shadow-sm rounded-4 p-3 h-100">
+              <h6 class="fw-bold mb-3">Area-Wise Distribution Report</h6>
+              <div id="reportAreaTable" class="table-responsive"></div>
+            </div>
+          </div>
+          <div class="col-md-6">
+            <div class="card border-0 shadow-sm rounded-4 p-3 h-100">
+              <h6 class="fw-bold mb-3">District-Wise Distribution Report</h6>
+              <div id="reportDistrictTable" class="table-responsive"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card border-0 shadow-sm rounded-4 p-3">
+          <h6 class="fw-bold mb-3">Recent Distribution History</h6>
+          <div id="reportHistoryTable" class="table-responsive"></div>
+        </div>
+      </section>
+
+      <!-- SECTION: EVENTS MANAGEMENT -->
+      <section id="sec-events" class="app-section d-none">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <div>
+            <h4 class="fw-bold mb-0">Family Events</h4>
+            <small class="text-muted">Each event tracks invitations independently while reusing your family contact directory.</small>
+          </div>
+          <button id="openCreateEventModalBtn" class="btn btn-primary fw-semibold admin-only"><i class="bi bi-plus-lg me-1"></i>New Event</button>
+        </div>
+
+        <div id="eventsListContainer" class="row g-3"></div>
+      </section>
+
+      <!-- SECTION: SETTINGS & USER MANAGEMENT -->
+      <section id="sec-settings" class="app-section d-none">
+        <h4 class="fw-bold mb-3">Settings & Family Access</h4>
+
+        <div class="row g-3">
+          <div class="col-md-6">
+            <div class="card border-0 shadow-sm rounded-4 p-4 h-100">
+              <h5 class="fw-bold mb-2"><i class="bi bi-shield-lock text-primary me-2"></i>My Security PIN</h5>
+              <p class="text-muted small">Protect your account when selecting your name on shared devices.</p>
+
+              <div class="form-check form-switch mb-3">
+                <input class="form-check-input" type="checkbox" id="myPinToggle" />
+                <label class="form-check-label fw-semibold" for="myPinToggle">Require 4-Digit PIN for my login</label>
+              </div>
+
+              <form id="changeMyPinForm" class="mt-2">
+                <label class="form-label small fw-semibold">Set / Change My 4-Digit PIN</label>
+                <div class="input-group">
+                  <input type="password" inputmode="numeric" maxlength="4" pattern="\d{4}" id="newMyPinInput" class="form-control" placeholder="Enter 4 digits" />
+                  <button class="btn btn-primary fw-semibold" type="submit">Save PIN</button>
+                </div>
+              </form>
+            </div>
+          </div>
+
+          <div class="col-md-6 admin-only">
+            <div class="card border-0 shadow-sm rounded-4 p-4 h-100">
+              <h5 class="fw-bold mb-2"><i class="bi bi-database-down text-success me-2"></i>Admin Backup & Restore</h5>
+              <p class="text-muted small">Download a complete JSON snapshot of all contacts, events, and invitations.</p>
+              <div class="d-flex flex-wrap gap-2 mt-3">
+                <button id="downloadJsonBackupBtn" class="btn btn-outline-success fw-semibold">
+                  <i class="bi bi-download me-1"></i>Download Full JSON Backup
+                </button>
+                <label class="btn btn-outline-secondary fw-semibold mb-0">
+                  <i class="bi bi-upload me-1"></i>Restore JSON Backup
+                  <input type="file" id="restoreJsonInput" accept=".json" hidden />
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-12 admin-only">
+            <div class="card border-0 shadow-sm rounded-4 p-4">
+              <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                <div>
+                  <h5 class="fw-bold mb-0"><i class="bi bi-people text-primary me-2"></i>Family Members</h5>
+                  <small class="text-muted">Manage family logins, roles, and PIN resets.</small>
+                </div>
+                <button class="btn btn-primary btn-sm fw-semibold" data-bs-toggle="modal" data-bs-target="#createUserModal">
+                  <i class="bi bi-person-plus me-1"></i>Add Family Member
+                </button>
+              </div>
+              <div id="adminUsersTable" class="table-responsive"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Mobile Bottom Navigation Bar -->
+    <nav class="mobile-bottom-nav d-lg-none">
+      <button class="mobile-nav-btn active" data-nav="dashboard"><i class="bi bi-speedometer2"></i><span>Home</span></button>
+      <button class="mobile-nav-btn" data-nav="invitations"><i class="bi bi-card-checklist"></i><span>Invites</span></button>
+      <button class="mobile-nav-btn" data-nav="add"><i class="bi bi-plus-circle-fill text-primary"></i><span>Add</span></button>
+      <button class="mobile-nav-btn" data-nav="reports"><i class="bi bi-bar-chart-line"></i><span>Reports</span></button>
+      <button class="mobile-nav-btn" data-nav="settings"><i class="bi bi-gear"></i><span>More</span></button>
+    </nav>
+  </div>
+
+  <!-- MODALS -->
+  <div class="modal fade" id="statusModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content rounded-4 border-0">
+        <div class="modal-header">
+          <h5 class="modal-title fw-bold" id="statusModalTitle">Update Invitation Status</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <input type="hidden" id="statusInvId" />
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Status</label>
+            <select id="statusSelect" class="form-select form-select-lg">
+              <option value="Distributed">Distributed</option>
+              <option value="Pending">Pending</option>
+              <option value="Revisit Required">Revisit Required</option>
+              <option value="Cancelled">Cancelled</option>
+            </select>
+          </div>
+          <div class="mb-2">
+            <label class="form-label fw-semibold">Remarks (Optional)</label>
+            <input type="text" id="statusRemarks" class="form-control" placeholder="e.g., Handed to uncle, house locked" />
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+          <button type="button" id="saveStatusBtn" class="btn btn-primary fw-semibold">Update Status</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal fade" id="createUserModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content rounded-4 border-0">
+        <form id="createUserForm">
+          <div class="modal-header">
+            <h5 class="modal-title fw-bold">Add Family Member</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+          </div>
+          <div class="modal-body">
+            <div class="mb-3">
+              <label class="form-label fw-semibold">Display Name *</label>
+              <input type="text" id="newUserName" class="form-control" placeholder="e.g., Kavita (Mom)" required />
+            </div>
+            <div class="row g-2 mb-3">
+              <div class="col-6">
+                <label class="form-label fw-semibold">Phone (Optional)</label>
+                <input type="tel" id="newUserPhone" class="form-control" />
+              </div>
+              <div class="col-6">
+                <label class="form-label fw-semibold">Relationship</label>
+                <input type="text" id="newUserRel" class="form-control" placeholder="e.g., Mother" />
+              </div>
+            </div>
+            <div class="mb-3">
+              <label class="form-label fw-semibold">Role</label>
+              <select id="newUserRole" class="form-select">
+                <option value="member">Family Member (Standard)</option>
+                <option value="admin">Administrator</option>
+              </select>
+            </div>
+            <div class="mb-2">
+              <label class="form-label fw-semibold">Initial 4-Digit PIN (Optional)</label>
+              <input type="password" inputmode="numeric" maxlength="4" pattern="\d{4}" id="newUserPin" class="form-control" placeholder="Leave blank for direct login" />
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+            <button type="submit" class="btn btn-primary fw-semibold">Create User</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal fade" id="eventModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content rounded-4 border-0">
+        <form id="eventForm">
+          <div class="modal-header">
+            <h5 class="modal-title fw-bold" id="eventModalTitle">Create New Event</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+          </div>
+          <div class="modal-body">
+            <input type="hidden" id="editEventId" />
+            <div class="mb-3">
+              <label class="form-label fw-semibold">Event Name *</label>
+              <input type="text" id="eventNameInput" class="form-control" placeholder="e.g., Housewarming Ceremony" required />
+            </div>
+            <div class="row g-2 mb-3">
+              <div class="col-6">
+                <label class="form-label fw-semibold">Event Type</label>
+                <select id="eventTypeInput" class="form-select">
+                  <option value="Wedding">Wedding</option>
+                  <option value="Engagement">Engagement</option>
+                  <option value="Housewarming">Housewarming</option>
+                  <option value="Birthday">Birthday</option>
+                  <option value="Other">Other Family Function</option>
+                </select>
+              </div>
+              <div class="col-6">
+                <label class="form-label fw-semibold">Event Date</label>
+                <input type="date" id="eventDateInput" class="form-control" />
+              </div>
+            </div>
+            <div class="form-check" id="copyContactsOptionBox">
+              <input class="form-check-input" type="checkbox" id="importExistingContactsCheck" />
+              <label class="form-check-label small" for="importExistingContactsCheck">
+                Add all existing family contacts to this event as <strong>Pending</strong>
+              </label>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+            <button type="submit" class="btn btn-primary fw-semibold">Save Event</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
