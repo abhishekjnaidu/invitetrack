@@ -365,9 +365,20 @@
       <!-- SECTION: EXCEL UPLOAD -->
       <section id="sec-upload" class="app-section d-none">
         <div class="card border-0 shadow-sm rounded-4 p-4 mb-3">
-          <h4 class="fw-bold mb-1">Bulk Excel Upload</h4>
+          <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-2">
+            <div>
+              <h4 class="fw-bold mb-1">Bulk Excel / CSV Upload</h4>
+              <p class="text-muted small mb-0">
+                Upload an <strong>.xlsx</strong>, <strong>.xls</strong>, or <strong>.csv</strong> file (in Apple Numbers, use <em>File → Export To → Excel or CSV</em>).
+              </p>
+            </div>
+            <button type="button" id="downloadSampleExcelBtn" class="btn btn-outline-primary btn-sm fw-semibold">
+              <i class="bi bi-file-earmark-arrow-down me-1"></i>Download Sample Template (.xlsx)
+            </button>
+          </div>
+
           <p class="text-muted small mb-3">
-            Upload an <strong>.xlsx</strong> or <strong>.xls</strong> file. The first 5 columns are read strictly by position (header names are ignored):<br>
+            The first 5 columns are read strictly by position:<br>
             <span class="badge bg-primary-subtle text-primary">Col 1: Name (Mandatory)</span>
             <span class="badge bg-secondary-subtle text-dark">Col 2: Area</span>
             <span class="badge bg-secondary-subtle text-dark">Col 3: District</span>
@@ -377,8 +388,8 @@
 
           <div class="row g-3 align-items-end">
             <div class="col-md-6">
-              <label class="form-label fw-semibold">Select Excel File (.xlsx / .xls)</label>
-              <input type="file" id="excelFileInput" class="form-control" accept=".xlsx,.xls" />
+              <label class="form-label fw-semibold">Select File (.xlsx, .xls, or .csv)</label>
+              <input type="file" id="excelFileInput" class="form-control" accept=".xlsx,.xls,.csv,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel" />
             </div>
             <div class="col-md-3">
               <div class="form-check mb-2">
@@ -394,37 +405,6 @@
                 <option value="separate">Import as Separate Entry</option>
               </select>
             </div>
-          </div>
-        </div>
-
-        <div id="excelPreviewCard" class="card border-0 shadow-sm rounded-4 p-4 d-none">
-          <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-            <div>
-              <h5 class="fw-bold mb-0">Upload Preview</h5>
-              <small id="excelSummaryStats" class="text-muted"></small>
-            </div>
-            <button id="confirmExcelImportBtn" class="btn btn-success fw-semibold">
-              <i class="bi bi-cloud-upload me-1"></i>Import Valid Rows to Active Event
-            </button>
-          </div>
-
-          <div id="excelInvalidAlert" class="alert alert-warning d-none"></div>
-
-          <div class="table-responsive" style="max-height: 400px;">
-            <table class="table table-sm table-bordered align-middle">
-              <thead class="table-light">
-                <tr>
-                  <th>Row</th>
-                  <th>Status</th>
-                  <th>Name</th>
-                  <th>Area</th>
-                  <th>District</th>
-                  <th>HeadCount</th>
-                  <th>Phone</th>
-                </tr>
-              </thead>
-              <tbody id="excelPreviewBody"></tbody>
-            </table>
           </div>
         </div>
       </section>
