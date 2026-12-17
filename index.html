@@ -388,9 +388,12 @@
 
           <div class="row g-3 align-items-end">
             <div class="col-md-6">
-              <label class="form-label fw-semibold">Select File (.xlsx, .xls, or .csv)</label>
-              <input type="file" id="excelFileInput" class="form-control" accept=".xlsx,.xls,.csv,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel" />
-            </div>
+  <label class="form-label fw-semibold">Select File (.xlsx, .xls, or .csv)</label>
+  <div class="input-group">
+    <input type="file" id="excelFileInput" class="form-control" accept=".xlsx,.xls,.csv,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel" />
+    <button type="button" id="previewExcelBtn" class="btn btn-primary fw-semibold">Preview File</button>
+  </div>
+</div>
             <div class="col-md-3">
               <div class="form-check mb-2">
                 <input class="form-check-input" type="checkbox" id="excelSkipHeader" checked />
