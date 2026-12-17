@@ -1582,6 +1582,11 @@ function bindAllEvents() {
 
   // Excel / CSV Upload
   on("excelFileInput", "change", handleExcelSelect);
+  on("previewExcelBtn", "click", () => {
+  const input = byId("excelFileInput");
+  if (!input?.files?.length) return showToast("Please choose an Excel or CSV file first.", "warning");
+  handleExcelSelect({ target: input });
+});
   on("excelSkipHeader", "change", () => {
     const input = byId("excelFileInput");
     if (input?.files?.length) handleExcelSelect({ target: input });
