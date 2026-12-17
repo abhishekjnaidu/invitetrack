@@ -410,6 +410,37 @@
             </div>
           </div>
         </div>
+
+        <div id="excelPreviewCard" class="card border-0 shadow-sm rounded-4 p-4 d-none">
+          <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+            <div>
+              <h5 class="fw-bold mb-0">Upload Preview</h5>
+              <small id="excelSummaryStats" class="text-muted"></small>
+            </div>
+            <button type="button" id="confirmExcelImportBtn" class="btn btn-success fw-semibold">
+              <i class="bi bi-cloud-upload me-1"></i>Import Valid Rows to Active Event
+            </button>
+          </div>
+
+          <div id="excelInvalidAlert" class="alert alert-warning d-none"></div>
+
+          <div class="table-responsive" style="max-height: 400px;">
+            <table class="table table-sm table-bordered align-middle">
+              <thead class="table-light">
+                <tr>
+                  <th>Row</th>
+                  <th>Status</th>
+                  <th>Name</th>
+                  <th>Area</th>
+                  <th>District</th>
+                  <th>HeadCount</th>
+                  <th>Phone</th>
+                </tr>
+              </thead>
+              <tbody id="excelPreviewBody"></tbody>
+            </table>
+          </div>
+        </div>
       </section>
 
       <!-- SECTION: REPORTS & EXPORT -->
